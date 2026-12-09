@@ -25,6 +25,8 @@
 
 ## My rules (add 3 to 5 of your own)
 Write rules about HOW AI should work, not new features.
--
--
--
+- Money amounts are always whole rupees (integers). Never use decimals.
+- If an action is refused, the data must not change at all, and the page must show a clear message.
+- Keep business rules in logic.js only. ui.js and index.html must not contain rule checks.
+- Run tests.html after every change. Do not say a task is done until all tests pass.
+- Do not edit tests.js or any test that already exists to make it pass. Fix the code instead.
