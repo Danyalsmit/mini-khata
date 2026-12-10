@@ -15,6 +15,13 @@ function createKhata(savedData) {
     return typeof value === "string" && value.trim() !== "";
   }
 
+  // R8: remove leading and trailing spaces from a phone number.
+  // Non-text values are returned unchanged so the normal checks refuse them.
+  function normalizePhone(value) {
+    if (typeof value === "string") return value.trim();
+    return value;
+  }
+
   function isValidWholeRupees(value) {
     return Number.isInteger(value) && value > 0;
   }
@@ -57,9 +64,10 @@ function createKhata(savedData) {
     savedData.customers.forEach(function (saved) {
       if (!saved || typeof saved !== "object") return;
       if (!isNonEmptyText(saved.name)) return;
-      if (!isNonEmptyText(saved.phone)) return;
+      var phone = normalizePhone(saved.phone);
+      if (!isNonEmptyText(phone)) return;
       if (!isValidWholeRupees(saved.limit)) return;
-      if (findCustomer(saved.phone)) return; // same phone twice: keep the first only
+      if (findCustomer(phone)) return; // same phone twice: keep the first only
 
       var entries = [];
       if (Array.isArray(saved.entries)) {
@@ -72,17 +80,17 @@ function createKhata(savedData) {
 
       customers.push({
         name: saved.name,
-        phone: saved.phone,
+        phone: phone,
         limit: saved.limit,
         entries: entries
       });
     });
   }
 
-  // R1, R6: check everything first, then add. A refusal changes nothing.
+  // R1, R6, R8: check everything first, then add. A refusal changes nothing.
   function addCustomer(input) {
     var name = input ? input.name : undefined;
-    var phone = input ? input.phone : undefined;
+    var phone = normalizePhone(input ? input.phone : undefined);
     var limit = input ? input.limit : undefined;
 
     if (!isNonEmptyText(name)) {
@@ -102,9 +110,9 @@ function createKhata(savedData) {
     return { ok: true };
   }
 
-  // R2, R3, R4, R6: check everything first, then add. A refusal changes nothing.
+  // R2, R3, R4, R6, R8: check everything first, then add. A refusal changes nothing.
   function addUdhaar(phone, amount, date) {
-    var customer = findCustomer(phone);
+    var customer = findCustomer(normalizePhone(phone));
 
     if (!customer) {
       return { ok: false, error: "No customer with this phone number." };
@@ -126,9 +134,9 @@ function createKhata(savedData) {
     return { ok: true };
   }
 
-  // R2, R3, R5, R6: check everything first, then add. A refusal changes nothing.
+  // R2, R3, R5, R6, R8: check everything first, then add. A refusal changes nothing.
   function addPayment(phone, amount, date) {
-    var customer = findCustomer(phone);
+    var customer = findCustomer(normalizePhone(phone));
 
     if (!customer) {
       return { ok: false, error: "No customer with this phone number." };
@@ -151,9 +159,9 @@ function createKhata(savedData) {
     return { ok: true };
   }
 
-  // R3: a customer with no entries has a balance of 0.
+  // R3, R8: a customer with no entries has a balance of 0.
   function getBalance(phone) {
-    var customer = findCustomer(phone);
+    var customer = findCustomer(normalizePhone(phone));
     if (!customer) return 0;
     return balanceOf(customer);
   }

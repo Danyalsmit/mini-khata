@@ -29,3 +29,20 @@ test("T8 (R3) Two customers have separate balances", () => {
 
 // MY TESTS (write these after the client change)
 // test("T9 (R8) ...", () => { ... });
+test("T9 (R8) A phone with spaces is the same customer", () => {
+  const k = createKhata();
+  accepted(k.addCustomer({ name: "Ahmed", phone: " 0300-1 ", limit: 5000 }), "Add customer with spaces");
+  accepted(k.addUdhaar("0300-1", 700, "2026-12-01"), "Udhaar without spaces");
+  equal(k.getBalance("0300-1"), 700, "Balance without spaces");
+  refused(k.addCustomer({ name: "Sara", phone: "0300-1", limit: 3000 }), "Same phone without spaces");
+});
+test("T10 (R8, R1) Spaces-only phone is refused and saved phones collapse", () => {
+  const k = createKhata();
+  refused(k.addCustomer({ name: "Nobody", phone: "   ", limit: 100 }), "Spaces-only phone");
+  const restored = createKhata({ customers: [
+    { name: "Ahmed", phone: " 0300-1 ", limit: 5000, entries: [] },
+    { name: "Sara", phone: "0300-1", limit: 3000, entries: [] }
+  ] });
+  equal(restored.getData().customers.length, 1, "Customers after restore");
+  equal(restored.getData().customers[0].name, "Ahmed", "First customer kept");
+});
