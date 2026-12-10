@@ -80,8 +80,9 @@ Error messages (shown by `ui.js` on the page):
 - `"Amount must be a whole number of rupees above 0."`
 - `"Date must look like 2026-12-09."`
 - `"No customer with this phone number."`
-- `"Udhaar would go above this customer's limit of 5000."`
-- `"Payment is more than the balance of 1000."`
+- `"Udhaar would go above this customer's limit of <limit>."`
+- `"Payment is more than the balance of <balance>."`
+- `<limit>` and `<balance>` are the real values at that moment.
 
 ## How we will test
 
