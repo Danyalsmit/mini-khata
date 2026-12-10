@@ -96,6 +96,12 @@ function createKhata(savedData) {
     if (!isValidDate(date)) {
       return { ok: false, error: "Date must look like 2026-12-09." };
     }
+    if (balanceOf(customer) + amount > customer.limit) {
+      return {
+        ok: false,
+        error: "Udhaar would go above this customer's limit of " + customer.limit + "."
+      };
+    }
 
     customer.entries.push({ type: "udhaar", amount: amount, date: date });
     return { ok: true };
