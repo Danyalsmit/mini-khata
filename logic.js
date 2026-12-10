@@ -121,6 +121,13 @@ function createKhata(savedData) {
     if (!isValidDate(date)) {
       return { ok: false, error: "Date must look like 2026-12-09." };
     }
+    var balance = balanceOf(customer);
+    if (amount > balance) {
+      return {
+        ok: false,
+        error: "Payment is more than the balance of " + balance + "."
+      };
+    }
 
     customer.entries.push({ type: "payment", amount: amount, date: date });
     return { ok: true };
