@@ -36,6 +36,21 @@ function createKhata(savedData) {
     return Number.isInteger(value) && value > 0;
   }
 
+  // R2: the date must look like "2026-12-09".
+  function isValidDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    var parts = value.split("-");
+    var year = Number(parts[0]);
+    var month = Number(parts[1]);
+    var day = Number(parts[2]);
+    if (month < 1 || month > 12) return false;
+    if (day < 1 || day > 31) return false;
+    var checked = new Date(Date.UTC(year, month - 1, day));
+    return checked.getUTCFullYear() === year &&
+      checked.getUTCMonth() + 1 === month &&
+      checked.getUTCDate() === day;
+  }
+
   function balanceOf(customer) {
     var balance = 0;
     customer.entries.forEach(function (entry) {
@@ -68,6 +83,24 @@ function createKhata(savedData) {
     return { ok: true };
   }
 
+  // R2, R3, R6: check everything first, then add. A refusal changes nothing.
+  function addUdhaar(phone, amount, date) {
+    var customer = findCustomer(phone);
+
+    if (!customer) {
+      return { ok: false, error: "No customer with this phone number." };
+    }
+    if (!isValidWholeRupees(amount)) {
+      return { ok: false, error: "Amount must be a whole number of rupees above 0." };
+    }
+    if (!isValidDate(date)) {
+      return { ok: false, error: "Date must look like 2026-12-09." };
+    }
+
+    customer.entries.push({ type: "udhaar", amount: amount, date: date });
+    return { ok: true };
+  }
+
   // R3: a customer with no entries has a balance of 0.
   function getBalance(phone) {
     var customer = findCustomer(phone);
@@ -93,6 +126,7 @@ function createKhata(savedData) {
 
   return {
     addCustomer: addCustomer,
+    addUdhaar: addUdhaar,
     getBalance: getBalance,
     getData: getData
   };
