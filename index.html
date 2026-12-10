@@ -1,8 +1,137 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Mini Khata</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Khata</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font: 16px/1.4 system-ui, Arial, sans-serif;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px;
+      color: #222;
+    }
+    h1 { font-size: 1.4rem; margin: 8px 0 12px; }
+    h2 { font-size: 1.05rem; margin: 0 0 8px; }
+    section {
+      border: 1px solid #bbb;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    label { display: block; font-size: .9rem; margin: 8px 0 2px; }
+    input {
+      width: 100%;
+      font: inherit;
+      padding: 9px;
+      border: 1px solid #999;
+      border-radius: 6px;
+      background: #fff;
+    }
+    button {
+      width: 100%;
+      font: inherit;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 6px;
+      background: #1c6b3c;
+      color: #fff;
+    }
+    #message {
+      min-height: 1.4em;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+    }
+    #message.ok { background: #dff3e6; }
+    #message.error { background: #fbe0dc; }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    th, td {
+      text-align: left;
+      padding: 7px 4px;
+      border-bottom: 1px solid #ddd;
+      vertical-align: top;
+    }
+    th { font-weight: 600; }
+    td.money { white-space: nowrap; }
+    @media (max-width: 380px) {
+      body { font-size: 15px; }
+      th, td { padding: 6px 2px; }
+    }
+  </style>
+</head>
 <body>
   <h1>Mini Khata</h1>
-  <p>Not built yet. Write the specs first.</p>
+
+  <div id="message" role="status" aria-live="polite"></div>
+
+  <section>
+    <h2>Add a customer</h2>
+    <form id="customer-form">
+      <label for="c-name">Name</label>
+      <input id="c-name" name="name" type="text" autocomplete="name">
+
+      <label for="c-phone">Phone number</label>
+      <input id="c-phone" name="phone" type="text" inputmode="tel">
+
+      <label for="c-limit">Udhaar limit (whole rupees)</label>
+      <input id="c-limit" name="limit" type="text" inputmode="numeric">
+
+      <button type="submit">Add customer</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Add udhaar</h2>
+    <form id="udhaar-form">
+      <label for="u-phone">Phone number</label>
+      <input id="u-phone" name="phone" type="text" inputmode="tel">
+
+      <label for="u-amount">Amount (whole rupees)</label>
+      <input id="u-amount" name="amount" type="text" inputmode="numeric">
+
+      <label for="u-date">Date</label>
+      <input id="u-date" name="date" type="date">
+
+      <button type="submit">Add udhaar</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Receive a payment</h2>
+    <form id="payment-form">
+      <label for="p-phone">Phone number</label>
+      <input id="p-phone" name="phone" type="text" inputmode="tel">
+
+      <label for="p-amount">Amount (whole rupees)</label>
+      <input id="p-amount" name="amount" type="text" inputmode="numeric">
+
+      <label for="p-date">Date</label>
+      <input id="p-date" name="date" type="date">
+
+      <button type="submit">Receive payment</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>All customers</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Limit</th>
+          <th>Balance</th>
+        </tr>
+      </thead>
+      <tbody id="customers"></tbody>
+    </table>
+  </section>
+
+  <script src="logic.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>
