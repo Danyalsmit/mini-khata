@@ -7,8 +7,9 @@ Rule about messages: error text must use the **customer's real numbers** — the
 the actual balance at the time of the action. Never hard-code the example numbers from the
 brief (5000, 1000) into a message.
 
-- [ ] **Task 1 (R1, R3, R6)** — `logic.js`: `createKhata(savedData)` (no argument = empty),
-  the shared private helpers (`findCustomer`, `isNonEmptyText`, `isValidWholeRupees`), and
+- [ ] **Task 1 (R1, R3, R6)** — `logic.js`: `createKhata(savedData)` (no argument = empty;
+  for now a basic copy of `savedData`, validation comes in Task 6), the shared private helpers
+  (`findCustomer`, `isNonEmptyText`, `isValidWholeRupees`), and
   `addCustomer({ name, phone, limit })` that checks name, phone, integer limit > 0 and refuses a
   used phone (validate first, then add — nothing changes on refusal). `getBalance(phone)` returns
   0 and `getData()` returns `{ customers: [] }` for now.
@@ -39,11 +40,17 @@ brief (5000, 1000) into a message.
   **Check:** T7 passes; payment exactly equal to the balance is accepted and the balance becomes
   0; a payment on a balance of 0 is refused; the message shows the real balance.
 
-- [ ] **Task 6 (R1, R3, R4, R5)** — finish `getData()`, `createKhata(savedData)` restore, and
-  make sure every refusal path is checked before any change.
+- [ ] **Task 6 (R1, R3, R4, R5, R7)** — keep the basic copy of `savedData` already in
+  `createKhata` and **add on top of it**: validation of restored customers (non-empty name,
+  text phone, whole-rupee limit > 0, `entries` is an array, each entry a valid `type`/`amount`/
+  `date`) so a bad saved record is skipped or repaired instead of breaking the khata, and
+  corrupt/missing saved data never crashes. Also finish `getData()`, and make sure every
+  refusal path is checked before any change.
   **Check:** T8 passes (two customers, separate balances); `createKhata(k.getData())` gives the
-  same customers and balances; a refused action leaves `getData()` identical (compare JSON
-  before and after).
+  same customers and balances; `createKhata("not json")`, `createKhata({})` and
+  `createKhata({ customers: [null, {}, { name: "Ahmed", phone: "0300-1", limit: -5 }] })` do not
+  throw and give a usable (empty or cleaned) khata; a refused action leaves `getData()`
+  identical (compare JSON before and after).
 
 - [ ] **Task 7 (R7)** — `ui.js` save/load only: read `"miniKhata.v1"` from `localStorage`,
   `JSON.parse` it into `createKhata(savedData)`, save with
