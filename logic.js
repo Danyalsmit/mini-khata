@@ -4,23 +4,6 @@
 function createKhata(savedData) {
   var customers = [];
 
-  // Optional saved data: continue where we left off.
-  if (savedData && Array.isArray(savedData.customers)) {
-    savedData.customers.forEach(function (saved) {
-      if (!saved) return;
-      customers.push({
-        name: saved.name,
-        phone: saved.phone,
-        limit: saved.limit,
-        entries: Array.isArray(saved.entries)
-          ? saved.entries.map(function (entry) {
-              return { type: entry.type, amount: entry.amount, date: entry.date };
-            })
-          : []
-      });
-    });
-  }
-
   function findCustomer(phone) {
     for (var i = 0; i < customers.length; i++) {
       if (customers[i].phone === phone) return customers[i];
@@ -60,6 +43,42 @@ function createKhata(savedData) {
     return balance;
   }
 
+  function isValidSavedEntry(entry) {
+    return !!entry &&
+      typeof entry === "object" &&
+      (entry.type === "udhaar" || entry.type === "payment") &&
+      isValidWholeRupees(entry.amount) &&
+      isValidDate(entry.date);
+  }
+
+  // R7: continue from saved data. Keep only valid records; bad records are skipped
+  // (or repaired), so corrupt data is never a crash.
+  if (savedData && typeof savedData === "object" && Array.isArray(savedData.customers)) {
+    savedData.customers.forEach(function (saved) {
+      if (!saved || typeof saved !== "object") return;
+      if (!isNonEmptyText(saved.name)) return;
+      if (!isNonEmptyText(saved.phone)) return;
+      if (!isValidWholeRupees(saved.limit)) return;
+      if (findCustomer(saved.phone)) return; // same phone twice: keep the first only
+
+      var entries = [];
+      if (Array.isArray(saved.entries)) {
+        saved.entries.forEach(function (entry) {
+          if (isValidSavedEntry(entry)) {
+            entries.push({ type: entry.type, amount: entry.amount, date: entry.date });
+          }
+        });
+      }
+
+      customers.push({
+        name: saved.name,
+        phone: saved.phone,
+        limit: saved.limit,
+        entries: entries
+      });
+    });
+  }
+
   // R1, R6: check everything first, then add. A refusal changes nothing.
   function addCustomer(input) {
     var name = input ? input.name : undefined;
@@ -83,7 +102,7 @@ function createKhata(savedData) {
     return { ok: true };
   }
 
-  // R2, R3, R6: check everything first, then add. A refusal changes nothing.
+  // R2, R3, R4, R6: check everything first, then add. A refusal changes nothing.
   function addUdhaar(phone, amount, date) {
     var customer = findCustomer(phone);
 
@@ -107,8 +126,7 @@ function createKhata(savedData) {
     return { ok: true };
   }
 
-  // R2, R3, R6: check everything first, then add. A refusal changes nothing.
-  // R5 (payment cap) is added later, in Task 5.
+  // R2, R3, R5, R6: check everything first, then add. A refusal changes nothing.
   function addPayment(phone, amount, date) {
     var customer = findCustomer(phone);
 
