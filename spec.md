@@ -77,6 +77,13 @@ Each rule is written as a clear, testable statement. All rules live in `logic.js
   On load, `ui.js` reads the saved data and passes it to `createKhata(savedData)`; it then calls
   `getData()` to get what to save. *Testable:* after a reload (or by building
   `createKhata(savedData)` from the saved data) the same customers and balances appear.
+- **R8 — Phone numbers are trimmed.** Leading and trailing spaces are removed from a phone
+  number before it is saved or looked up, so `"0300-1"` and `" 0300-1 "` are the same customer.
+  This applies to `addCustomer`, `addUdhaar`, `addPayment`, `getBalance` and to restoring saved
+  data. A phone that is empty after trimming is refused (R1). *Testable:* adding `" 0300-1 "`
+  then calling `getBalance("0300-1")` finds the same customer; adding `"0300-1"` afterwards is
+  refused as a duplicate; `"   "` is refused with R1's message; `" 0300-1 "` and `"0300-1"`
+  cannot both exist in saved data.
 - **Unknown phone.** Udhaar or payment for a phone number that is not a customer is refused with
   a clear message (needed so R3/R6 can always be satisfied). This supports R1 and R6.
 
@@ -145,3 +152,7 @@ checks this, so it also needs a hand check or a new test.
   `addCustomer`, `addUdhaar`, `addPayment`, `getBalance`, `getData`; the three "add" methods
   return `{ ok: true }` / `{ ok: false, error }`; `logic.js` must not use `localStorage` —
   saving/loading is in `ui.js` (R7 rewritten). Date format kept.
+- Version 4: added R8 — phone numbers are trimmed before saving and lookup, so `"0300-1"` and
+  `" 0300-1 "` are the same customer; applies to `addCustomer`, `addUdhaar`, `addPayment`,
+  `getBalance` and to restoring saved data; a phone that is empty after trimming is refused
+  under R1.

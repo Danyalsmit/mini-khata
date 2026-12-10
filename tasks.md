@@ -68,3 +68,26 @@ brief (5000, 1000) into a message.
   **Check:** all 8 given tests pass (T1–T8, full `tests.html` run); walk through the brief once:
   add a customer, add udhaar, receive a payment, see the balance — then refresh and the data is
   still there; a refused udhaar over the limit shows the real limit and the balance stays put.
+
+- [ ] **Task 9 (R8, R1, R6)** — client change: phone numbers are trimmed. Add the private
+  helper `normalizePhone(value)` (trims text; non-text returns unchanged so R1 refuses it) inside
+  `logic.js` and use it in:
+  - `createKhata(savedData)` — trim each saved phone **before** validating the record, before the
+    duplicate check and before storing it (first duplicate kept, as before);
+  - `addCustomer` — trim, then R1's non-empty check, duplicate check against trimmed phones, and
+    store the trimmed phone;
+  - `addUdhaar`, `addPayment` — trim, then `findCustomer`;
+  - `getBalance` — trim, then `findCustomer`.
+  No new error text: empty after trimming is refused with R1's message
+  (`"Customer needs a phone number."`), unknown phone keeps `"No customer with this phone
+  number."`. Do not touch `ui.js` or `index.html`.
+  **First**, add T9 and T10 at the bottom of `tests.js` (below T8, in the "MY TESTS" section —
+  never edit T1–T8):
+  - T9 (R8): add a customer with phone `" 0300-1 "`; `getBalance("0300-1")` finds the same
+    customer, and adding `"0300-1"` again is refused as a duplicate.
+  - T10 (R8, R1): `"   "` is refused as a customer phone, and saved data containing both
+    `" 0300-1 "` and `"0300-1"` restores as one customer with one balance.
+  **Check:** run `tests.html` — T9 and T10 **FAIL** before the code change (the tests exist but
+  R8 is not implemented), then after the change T9 and T10 **PASS** and all of T1–T8 still pass
+  (10 of 10). Also by hand: enter a phone with spaces in the page, then look it up without spaces
+  for udhaar/payment — it is the same customer, and after refresh the trimmed phone is stored.

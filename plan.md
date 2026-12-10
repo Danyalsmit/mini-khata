@@ -47,6 +47,7 @@ One object, returned by `getData()` and accepted by `createKhata(savedData)`. Pl
   the JSON is bad, call `createKhata()` and start empty (no crash).
 - Balance is never stored; it is always computed from `entries` (a single source of truth).
 - All money values are integers. Amounts and limits are validated before anything is stored.
+- Phone numbers are stored trimmed (R8), so lookups always compare the same text.
 
 ## Functions
 
@@ -54,20 +55,35 @@ Public (names are fixed by `tests.js`):
 
 | Function | Rule(s) | What it does |
 |----------|---------|--------------|
-| `createKhata(savedData)` | R7 (input), all | Builds the khata. No argument → empty list. With `savedData` → restores customers and entries exactly. Returns the object below. |
-| `addCustomer({ name, phone, limit })` | R1, R6 | Checks name/phone are non-empty text and `limit` is a whole number > 0; refuses a phone already used. Adds the customer with `entries: []`. Returns `{ ok: true }` or `{ ok: false, error }`. |
-| `addUdhaar(phone, amount, date)` | R2, R3, R4, R6 | Checks the phone exists, `amount` is a whole number > 0, `date` is `"YYYY-MM-DD"`, and `balance + amount <= limit`. Adds an `udhaar` entry. Returns a result object. |
-| `addPayment(phone, amount, date)` | R2, R3, R5, R6 | Checks the phone exists, `amount` is a whole number > 0, `date` is `"YYYY-MM-DD"`, and `amount <= balance`. Adds a `payment` entry. Returns a result object. |
-| `getBalance(phone)` | R3 | Returns a number: sum of that customer's udhaar − sum of their payments. `0` for a customer with no entries. Not a result object. |
-| `getData()` | R7 | Returns the data object above, ready for `ui.js` to save. Not a result object. |
+| `createKhata(savedData)` | R7 (input), R8, all | Builds the khata. No argument → empty list. With `savedData` → restores customers and entries exactly, with each saved phone trimmed by `normalizePhone` before validation, duplicate check and restore (R8). Returns the object below. |
+| `addCustomer({ name, phone, limit })` | R1, R6, R8 | Trims the phone first (R8), then checks name/phone are non-empty text and `limit` is a whole number > 0; refuses a phone already used (compared trimmed) and stores the trimmed phone. Adds the customer with `entries: []`. Returns `{ ok: true }` or `{ ok: false, error }`. |
+| `addUdhaar(phone, amount, date)` | R2, R3, R4, R6, R8 | Trims the phone first (R8), then checks the customer exists, `amount` is a whole number > 0, `date` is `"YYYY-MM-DD"`, and `balance + amount <= limit`. Adds an `udhaar` entry. Returns a result object. |
+| `addPayment(phone, amount, date)` | R2, R3, R5, R6, R8 | Trims the phone first (R8), then checks the customer exists, `amount` is a whole number > 0, `date` is `"YYYY-MM-DD"`, and `amount <= balance`. Adds a `payment` entry. Returns a result object. |
+| `getBalance(phone)` | R3, R8 | Trims the phone first (R8), then returns a number: sum of that customer's udhaar − sum of their payments. `0` for a customer with no entries. Not a result object. |
+| `getData()` | R7 | Returns the data object above, ready for `ui.js` to save (phones already trimmed). Not a result object. |
 
 Private helpers inside `logic.js` (not used by the tests):
 
-- `findCustomer(phone)` — the customer with that phone, or `undefined`.
+- `normalizePhone(value)` — R8: removes leading and trailing spaces from text
+  (`value.trim()`); a non-text value is returned unchanged so the normal R1 checks refuse it.
+  Empty after trimming stays empty, which R1 refuses.
+- `findCustomer(phone)` — the customer with that (already trimmed) phone, or `undefined`.
 - `isNonEmptyText(value)` — R1.
 - `isValidWholeRupees(value)` — `Number.isInteger(value) && value > 0` — R1, R2.
 - `isValidDate(value)` — matches `"YYYY-MM-DD"` — R2 (date requirement).
 - `balanceOf(customer)` — R3.
+
+Where `normalizePhone` is used (R8):
+
+- `createKhata(savedData)` — trims every saved `phone` before validating the record, before the
+  duplicate check, and stores the trimmed value. `" 0300-1 "` and `"0300-1"` in saved data
+  become one customer (first one kept, as already planned).
+- `addCustomer` — trims, then R1 checks the trimmed phone is not empty, checks duplicates
+  against trimmed phones, and stores the trimmed phone.
+- `addUdhaar` / `addPayment` — trim, then `findCustomer`; a phone that is empty or unknown after
+  trimming is still refused with `"No customer with this phone number."`.
+- `getBalance` — trims, then `findCustomer`; an unknown phone still returns `0`.
+- `getData()` — no extra call needed: it returns what was stored, which is already trimmed.
 
 Order of work inside each "add" function: **validate everything first, then change the data**
 so a refusal never leaves a partial change (R6). Return the first clear error message found.
