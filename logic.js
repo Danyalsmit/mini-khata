@@ -101,6 +101,25 @@ function createKhata(savedData) {
     return { ok: true };
   }
 
+  // R2, R3, R6: check everything first, then add. A refusal changes nothing.
+  // R5 (payment cap) is added later, in Task 5.
+  function addPayment(phone, amount, date) {
+    var customer = findCustomer(phone);
+
+    if (!customer) {
+      return { ok: false, error: "No customer with this phone number." };
+    }
+    if (!isValidWholeRupees(amount)) {
+      return { ok: false, error: "Amount must be a whole number of rupees above 0." };
+    }
+    if (!isValidDate(date)) {
+      return { ok: false, error: "Date must look like 2026-12-09." };
+    }
+
+    customer.entries.push({ type: "payment", amount: amount, date: date });
+    return { ok: true };
+  }
+
   // R3: a customer with no entries has a balance of 0.
   function getBalance(phone) {
     var customer = findCustomer(phone);
@@ -127,6 +146,7 @@ function createKhata(savedData) {
   return {
     addCustomer: addCustomer,
     addUdhaar: addUdhaar,
+    addPayment: addPayment,
     getBalance: getBalance,
     getData: getData
   };
